@@ -9,6 +9,9 @@ Sources, all cached under data/places/sources/ so a rebuild is reproducible offl
     aliases, elevation (P2044), prominence (P2660), topographic isolation (P2659), population (P1082) and the
     number of Wikipedia sitelinks (a fame proxy);
   * the OSM peak extract frontend/app/assets/tirol_peaks.geojson (ODbL) for the many named summits Wikidata lacks;
+  * OSM huts (ODbL): tourism=alpine_hut and tourism=wilderness_hut in the bbox, one Overpass query cached as
+    sources/osm_huts.json. They join Wikidata huts (by wikidata tag, else same name within 1.5 km) and add the rest as
+    new huts; the operator (Alpenverein section, DAV, OeAV, AVS ...) becomes a search term;
   * the hand-placed ski-area coordinates in frontend/app/assets/skigebiete.json, which win over Wikidata's
     (Wikidata often puts a resort on its valley village).
 
@@ -44,6 +47,7 @@ SRC = ROOT / "data/places/sources"
 OSM_PEAKS = ROOT / "frontend/app/assets/tirol_peaks.geojson"
 SKI_HAND = ROOT / "frontend/app/assets/skigebiete.json"
 UA = "hexagons-place-index/1 (+https://github.com/ColeWheatley/Hexagons)"
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"]
 BBOX = (10.05, 46.62, 13.0, 47.76)          # lon_min, lat_min, lon_max, lat_max (padded around Land Tirol)
 BORDER_M = 350.0                             # keep summits sitting on the state border
 
@@ -177,6 +181,61 @@ def fetch_wikidata(classes: list[str]):
     return sorted(out, key=lambda r: r["qid"])
 
 
+OVERPASS_HUTS = """[out:json][timeout:120];
+nwr["tourism"~"^(alpine_hut|wilderness_hut)$"](%f,%f,%f,%f);
+out center tags;"""
+
+
+def fetch_osm_huts():
+    """One polite Overpass query for every alpine/wilderness hut in the bbox; keeps only the tags we use."""
+    q = OVERPASS_HUTS % (BBOX[1], BBOX[0], BBOX[3], BBOX[2])
+    body = urllib.parse.urlencode({"data": q}).encode()
+    d = None
+    for attempt in range(6):
+        url = OVERPASS[attempt % len(OVERPASS)]
+        try:
+            req = urllib.request.Request(url, data=body, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=240) as r:
+                d = json.load(r)
+            break
+        except Exception as e:   # public Overpass sheds load (502/504/429): back off and alternate mirrors
+            print(f"  overpass retry {attempt + 1} after {e}", flush=True)
+            time.sleep(30 * (attempt + 1))
+    if d is None:
+        raise SystemExit("Overpass unavailable")
+    keep = ("name", "alt_name", "name:de", "name:it", "name:en", "old_name", "loc_name", "short_name", "ele",
+            "operator", "operator:type", "owner", "wikidata", "tourism", "ref:alpenverein", "description:de")
+    out = []
+    for e in d["elements"]:
+        t = e.get("tags", {})
+        c = e if e["type"] == "node" else e.get("center")
+        if not t.get("name") or not c:
+            continue
+        out.append({"osm": f"{e['type'][0]}{e['id']}", "lat": c["lat"], "lon": c["lon"],
+                    "tags": {k: t[k] for k in keep if k in t}})
+    return {"fetched": datetime.now(timezone.utc).isoformat(timespec="seconds"), "licence": "ODbL, (c) OpenStreetMap contributors",
+            "query": q, "n_elements": len(d["elements"]), "huts": sorted(out, key=lambda h: h["osm"])}
+
+
+# Alpenverein terms: a search for "dav", "oeav" or "sektion berlin" should find the hut. Matched on operator/owner text.
+AV_PATTERNS = [("dav", ("dav", "deutscher alpenverein")), ("oeav", ("oeav", "öav", "oeav", "österreichischer alpenverein", "osterreichischer alpenverein")),
+               ("avs", ("avs", "alpenverein südtirol", "alpenverein sudtirol", "alpenverein suedtirol")),
+               ("naturfreunde", ("naturfreunde",)), ("alpenverein", ("alpenverein", "dav", "oeav", "öav", "avs"))]
+
+
+def hut_terms(tags: dict) -> list[str]:
+    """Extra search terms for a hut from its OSM operator/owner tags (Alpenverein section and club abbreviations)."""
+    texts = [tags[k] for k in ("operator", "owner") if tags.get(k)]
+    out = []
+    for t in texts:
+        out.append(t)
+        words = set(normalize(t).split())
+        for term, pats in AV_PATTERNS:
+            if any((normalize(p) in words) if " " not in p else (normalize(p) in normalize(t)) for p in pats):
+                out.append(term)
+    return out
+
+
 # ------------------------------------------------------------------ geometry (pure numpy; no shapely needed)
 def rings_of(geom) -> list[np.ndarray]:
     polys = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
@@ -269,6 +328,36 @@ def build(refresh: bool) -> dict:
                        "kind": "peak", "lat": lat, "lon": lon, "ele": ele, "prom": prom, "iso_wd": None, "pop": None,
                        "links": 0, "wd": pr.get("wikidata") or ""})
     print(f"OSM peaks: {joined} joined to Wikidata, {added} added")
+
+    # OSM huts: join a Wikidata hut by wikidata tag, else same normalised name within 1.5 km; else a new hut
+    osm_huts = cached("osm_huts.json", fetch_osm_huts, refresh)["huts"]
+    huts_wd = [p for p in places if p["kind"] == "hut"]
+    h_by_q = {p["wd"]: p for p in huts_wd}
+    h_by_name = {}
+    for p in huts_wd:
+        h_by_name.setdefault(normalize(p["name"]), []).append(p)
+    hj = ha = 0
+    for h in osm_huts:
+        t, lat, lon = h["tags"], h["lat"], h["lon"]
+        if not (BBOX[0] <= lon <= BBOX[2] and BBOX[1] <= lat <= BBOX[3]):
+            continue
+        alts = [a for k in ("alt_name", "name:de", "name:it", "old_name", "loc_name", "short_name") for a in str(t.get(k, "")).split(";") if a]
+        extra = hut_terms(t) + (["biwak", "wilderness hut"] if t.get("tourism") == "wilderness_hut" else [])
+        ele = to_float(t.get("ele"))
+        hit = h_by_q.get(t.get("wikidata"))
+        if hit is None:
+            hit = next((q for q in h_by_name.get(normalize(t["name"]), []) if haversine_km(lat, lon, q["lat"], q["lon"]) < 1.5), None)
+        if hit is not None:
+            hj += 1
+            hit["alts"] += [a for a in alts + extra if normalize(a) != normalize(hit["name"])]
+            hit["ele"] = hit["ele"] or ele
+            continue
+        ha += 1
+        new = {"name": t["name"], "alts": alts + extra, "kind": "hut", "lat": lat, "lon": lon, "ele": ele, "prom": None,
+               "iso_wd": None, "pop": None, "links": 0, "wd": t.get("wikidata") or ""}
+        places.append(new)
+        h_by_name.setdefault(normalize(t["name"]), []).append(new)   # later OSM duplicates (ways + nodes) join this one
+    print(f"OSM huts: {len(osm_huts)} named in the bbox, {hj} joined to Wikidata huts, {ha} added")
 
     # hand-placed ski areas win over Wikidata's village coordinates
     hand = json.loads(SKI_HAND.read_text())["ski_areas"]
