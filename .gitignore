@@ -48,3 +48,6 @@ bake_log_*.log
 
 # Claude session worktrees (machine-local scratch, never committed)
 .claude/worktrees/
+
+# summit-snap terrain cache (scripts/build_tirol_places.py): fetched 5 m quarters, rebuildable
+data/places/sources/dem/*.nq.gz
