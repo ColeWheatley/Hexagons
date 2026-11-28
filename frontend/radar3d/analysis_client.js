@@ -27,7 +27,9 @@ export class RadarAnalysisClient extends EventTarget {
     _startWorker() {
         this.ready = false;
         this.busy = false;
-        const worker = new Worker(new URL('./analysis/worker.js', import.meta.url), { type: 'module' });
+        const workerUrl = new URL('./analysis/worker.js', import.meta.url);
+        workerUrl.search = new URL(import.meta.url).search;
+        const worker = new Worker(workerUrl, { type: 'module' });
         this.worker = worker;
         worker.addEventListener('message', event => this._handleMessage(event));
         worker.addEventListener('error', event => {

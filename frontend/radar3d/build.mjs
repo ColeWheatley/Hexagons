@@ -12,6 +12,7 @@ const dist = path.join(root, 'dist');
 await fs.rm(dist, { recursive: true, force: true });
 await fs.mkdir(dist, { recursive: true });
 
+const wasm = await fs.readFile(path.join(root, 'analysis/wasm/viewshed.wasm'));
 await esbuild.build({
     entryPoints: {
         main: path.join(root, 'main.js'),
@@ -24,13 +25,15 @@ await esbuild.build({
     target: ['es2020'],
     minify: true,
     legalComments: 'none',
+    define: { RADAR_VIEWSHED_WASM: JSON.stringify(wasm.toString('base64')) },
 });
 
 const sourceHtml = await fs.readFile(path.join(root, 'index.html'), 'utf8');
 const stylesheet = await fs.readFile(path.join(root, 'style.css'));
 const bundle = await fs.readFile(path.join(dist, 'main.js'));
 // Version the URLs so a cached earlier bundle cannot run against a new page.
-const version = createHash('sha256').update(bundle).update(stylesheet).digest('hex').slice(0, 12);
+const worker = await fs.readFile(path.join(dist, 'analysis/worker.js'));
+const version = createHash('sha256').update(bundle).update(stylesheet).update(worker).digest('hex').slice(0, 12);
 const html = sourceHtml
     .replace(/\s*<script type="importmap">[\s\S]*?<\/script>\s*/, '\n')
     .replace('href="style.css"', `href="style.css?v=${version}"`)

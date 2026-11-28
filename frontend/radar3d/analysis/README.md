@@ -70,3 +70,19 @@ are ordinary typed arrays. Their `.buffer` values can be included in a
 `postMessage` transfer list. Do not transfer an input uncertainty/elevation
 buffer if the caller still needs it. The optimizer's retained best result has
 the same transferable arrays as a direct trace.
+
+## WebAssembly viewshed
+
+The built worker embeds the full-resolution radial kernel from `wasm/viewshed.rs`.
+The JavaScript trace remains available for unsupported inputs, failed Wasm
+initialization, and unbundled development. The snap optimizer's coarse search
+continues to use JavaScript. The full-resolution trace still reports progress
+and checks for cancellation between candidate rows and radial bins.
+
+Rebuild the checked-in module with `sh analysis/wasm/build.sh` from
+`frontend/radar3d`. Rebuilding requires Rust and the `wasm32-unknown-unknown`
+target. The normal `npm run build` uses the checked-in module.
+
+Run `node bench/viewshed.mjs` to compare warmed trace times on both bundled
+DEMs, including the copies into and out of Wasm memory. `npm test` checks mask
+parity, slant-range rounding, cancellation, and odd raster layouts.
