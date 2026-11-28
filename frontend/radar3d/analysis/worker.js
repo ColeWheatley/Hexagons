@@ -3,6 +3,16 @@ import {
     computeRadialViewshed,
     optimizeRadarSnap,
 } from './index.mjs';
+import { createWasmViewshed } from './wasm_viewshed.mjs';
+
+let wasmViewshed = null;
+if (typeof RADAR_VIEWSHED_WASM === 'string') {
+    try {
+        wasmViewshed = createWasmViewshed(Uint8Array.from(atob(RADAR_VIEWSHED_WASM), c => c.charCodeAt(0)));
+    } catch {
+        // A browser policy or a missing WebAssembly runtime leaves the JS path available.
+    }
+}
 
 let source = null;
 let coarse = null;
@@ -144,7 +154,7 @@ function traceAt(jobId, observer, settings, shouldCancel) {
         }
         uncertainty = combinedUncertainty;
     }
-    return computeRadialViewshed({
+    const options = {
         elevations: source.elevations,
         width: source.width,
         height: source.height,
@@ -158,7 +168,16 @@ function traceAt(jobId, observer, settings, shouldCancel) {
         effectiveEarthRadiusFactor: settings.effectiveEarthRadiusFactor,
         onProgress: progressPoster(jobId, 'viewshed'),
         shouldCancel,
-    });
+    };
+    if (wasmViewshed) {
+        try {
+            const trace = wasmViewshed(options);
+            if (trace) return trace;
+        } catch {
+            wasmViewshed = null;
+        }
+    }
+    return computeRadialViewshed(options);
 }
 
 function analyze(message) {
