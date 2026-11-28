@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090d12">
+    <title>Radar Planner 3D</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "./node_modules/three/build/three.module.js",
+                "three/addons/": "./node_modules/three/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+    <main id="app-shell">
+        <div id="canvas-container" aria-label="Interactive three-dimensional terrain map"></div>
+
+        <header class="brand-panel glass-panel" aria-label="Application status">
+            <div class="eyebrow">FIELD PLANNING</div>
+            <h1>RADAR PLANNER <span>3D</span></h1>
+            <p>Terrain visibility workspace</p>
+            <div class="status-line" role="status" aria-live="polite">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="app-status">Preparing workspace…</span>
+            </div>
+            <div id="site-picker-slot"></div>
+        </header>
+
+        <aside class="planner-panel glass-panel" aria-labelledby="planner-title">
+            <div class="panel-heading">
+                <div>
+                    <div class="eyebrow">WORKSPACE</div>
+                    <h2 id="planner-title">Planning tools</h2>
+                </div>
+            </div>
+            <div id="planner-controls" class="planner-controls">
+                <p class="empty-state">Greenland terrain and radar controls mount here.</p>
+            </div>
+        </aside>
+
+        <aside class="navigation-hud" aria-label="Map orientation and scale">
+            <div class="scale-readout glass-chip">
+                <span id="distance-scale-bar" class="distance-scale-bar" aria-hidden="true"></span>
+                <span id="distance-scale-label">—</span>
+            </div>
+            <div class="compass glass-chip" aria-label="North orientation">
+                <span id="compass-needle" class="compass-needle" aria-hidden="true">▲</span>
+                <span>N</span>
+            </div>
+        </aside>
+
+        <details class="navigation-help glass-chip" open>
+            <summary>Controls</summary>
+            <ul>
+                <li><b>Drag</b> pan · <b>right-drag</b> orbit · <b>wheel</b> zoom · <b>R</b> / <b>0</b> reset view</li>
+                <li><b>Q</b> / <b>E</b> rotate radar bearing <small>(hold Shift for 15°)</small></li>
+                <li><b>[</b> / <b>]</b> antenna height</li>
+                <li><b>F</b> float camera <small>(free hover, off the orbit)</small></li>
+                <li><b>W A S D</b> fly · <b>Space</b> / <b>C</b> rise, fall · <b>drag</b> look <small>(float only)</small></li>
+            </ul>
+        </details>
+
+        <section
+            id="data-loading-overlay"
+            class="data-loading-overlay"
+            aria-hidden="true"
+            hidden
+        >
+            <div
+                id="data-loading-dialog"
+                class="data-loading-dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="data-loading-title"
+                aria-describedby="data-loading-explanation data-loading-detail data-loading-keep-open"
+                tabindex="-1"
+            >
+                <div class="data-loading-visual" aria-hidden="true">
+                    <svg class="loading-contours" viewBox="0 0 720 180" preserveAspectRatio="none">
+                        <path d="M-30 158 C82 90 153 155 255 102 S441 28 548 89 S693 107 760 42" />
+                        <path d="M-40 177 C69 111 168 181 279 119 S454 48 567 108 S692 132 770 71" />
+                        <path d="M-24 132 C80 68 161 128 246 78 S428 10 534 64 S681 85 753 22" />
+                    </svg>
+                    <div class="loading-hexes">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                    <div class="loading-scan-line"></div>
+                </div>
+
+                <div class="data-loading-copy">
+                    <div class="loading-kicker">CLIENT-SIDE TERRAIN PIPELINE</div>
+                    <h2 id="data-loading-title">Preparing terrain for this site</h2>
+
+                    <div class="loading-site-row">
+                        <strong id="data-loading-site-label">Selected site</strong>
+                        <span id="data-loading-coordinate">Coordinate pending</span>
+                    </div>
+
+                    <p id="data-loading-explanation" class="loading-explanation">
+                        Bundled demo sites load from data packaged with this app — nothing is
+                        downloaded. For other coordinates, your browser fetches public elevation and
+                        satellite data from <strong id="data-loading-provider-names">public providers</strong>
+                        and builds the terrain on this device; details for the selected site appear here.
+                    </p>
+
+                    <div class="loading-phase-row">
+                        <div>
+                            <span class="loading-meta-label">Current phase</span>
+                            <strong id="data-loading-phase-label">Preparing terrain</strong>
+                        </div>
+                        <output id="data-loading-progress-value" for="data-loading-progressbar">0%</output>
+                    </div>
+
+                    <div
+                        id="data-loading-progressbar"
+                        class="data-loading-progressbar is-indeterminate"
+                        role="progressbar"
+                        aria-label="Terrain preparation progress"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                    >
+                        <span id="data-loading-progress-fill"></span>
+                    </div>
+
+                    <div class="loading-detail-row">
+                        <p id="data-loading-detail" aria-live="polite">Checking local terrain data…</p>
+                        <p class="loading-byte-readout">
+                            <span id="data-loading-bytes-label">Data size</span>
+                            <strong id="data-loading-bytes">—</strong>
+                        </p>
+                    </div>
+
+                    <p id="data-loading-keep-open" class="loading-keep-open">
+                        <span aria-hidden="true">●</span> Keep this tab open
+                    </p>
+
+                    <div class="data-loading-actions">
+                        <button id="data-loading-cancel" class="loading-button loading-button-secondary" type="button">
+                            Cancel
+                        </button>
+                        <button id="data-loading-retry" class="loading-button loading-button-primary" type="button" hidden>
+                            Retry
+                        </button>
+                        <button id="data-loading-demo" class="loading-button loading-button-demo" type="button">
+                            Use Dickson Fjord demo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="main.js"></script>
+</body>
+</html>

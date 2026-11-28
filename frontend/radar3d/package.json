@@ -1,0 +1,19 @@
+{
+  "name": "hexagons-radar3d",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node dev_server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "geotiff": "^3.0.5",
+    "proj4": "^2.20.9",
+    "three": "0.160.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1"
+  }
+}

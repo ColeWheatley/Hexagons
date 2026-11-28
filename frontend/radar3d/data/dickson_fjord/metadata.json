@@ -1,0 +1,431 @@
+{
+  "schemaVersion": 2,
+  "providerContract": {
+    "id": "radar-planning-site-v1",
+    "description": "Reusable pre-cached local-metric site bundle centered on the requested coordinate",
+    "squareSideMeters": 40000,
+    "centerToEdgeMeters": 20000,
+    "safeRadarRadiusMeters": 16000,
+    "contextMarginMeters": 4000,
+    "preview": {
+      "width": 1000,
+      "height": 1000,
+      "pixelSizeMeters": 40
+    },
+    "refinement": {
+      "width": 4000,
+      "height": 4000,
+      "pixelSizeMeters": 10,
+      "imageryAlignedWhenSourceSupports10m": true
+    },
+    "boundaryPolicy": {
+      "metric": "Euclidean offset of a radar position from the bundle center in the local projected CRS",
+      "recenterThresholdMeters": 4000,
+      "thresholdComparison": "greater-than",
+      "reason": "A 16 km analysis circle remains inside a 20 km center-to-edge square only within the reserved 4 km margin",
+      "action": "Generate or select another 40 km square centered on the requested radar coordinate"
+    }
+  },
+  "id": "dickson_fjord_arcticdem_v4.1_10m",
+  "name": "Dickson Fjord high-resolution radar planning data",
+  "authoritativeGrid": {
+    "width": 4000,
+    "height": 4000,
+    "crs": {
+      "authority": "EPSG",
+      "code": 3413,
+      "name": "WGS 84 / NSIDC Sea Ice Polar Stereographic North",
+      "horizontalUnits": "metres"
+    },
+    "pixelSizeMeters": {
+      "x": 10.0,
+      "y": 10.0
+    },
+    "affine": {
+      "a": 10.0,
+      "b": 0.0,
+      "c": 541401.0,
+      "d": 0.0,
+      "e": -10.0,
+      "f": -1782451.0
+    },
+    "bounds": {
+      "left": 541401.0,
+      "bottom": -1822451.0,
+      "right": 581401.0,
+      "top": -1782451.0
+    },
+    "origin": "upper-left",
+    "rowOrder": "north-to-south",
+    "columnOrder": "west-to-east",
+    "pixelInterpretation": "area"
+  },
+  "previewGrid": {
+    "width": 1000,
+    "height": 1000,
+    "pixelSizeMeters": 40.0,
+    "factorFromAuthoritative": 4,
+    "affine": {
+      "a": 40.0,
+      "b": 0.0,
+      "c": 541401.0,
+      "d": 0.0,
+      "e": -40.0,
+      "f": -1782451.0
+    },
+    "elevationResampling": "average over contributing 10 m cells",
+    "madResampling": "maximum over contributing 10 m cells"
+  },
+  "provisionalCenter": {
+    "projected": {
+      "x": 561401.0,
+      "y": -1802451.0
+    },
+    "wgs84": {
+      "longitude": -27.699999,
+      "latitude": 72.700001
+    },
+    "basis": "Approximate center inferred from the proposal screenshot"
+  },
+  "geographicBoundsWgs84": {
+    "west": -28.454737,
+    "south": 72.473508,
+    "east": -26.934677,
+    "north": 72.925797
+  },
+  "assets": {
+    "preview": {
+      "elevation": {
+        "file": "preview/elevation.f32",
+        "byteLength": 4000000,
+        "uncompressedByteLength": 4000000,
+        "sha256": "b80c95c5c8b9be84466573aadb44f9a3c61f48a8b8a7ef3f0338fb7774d25711",
+        "compression": "none",
+        "dataType": "Float32",
+        "byteOrder": "little-endian",
+        "layout": "row-major",
+        "units": "metres",
+        "noDataEncoding": "IEEE-754 NaN"
+      },
+      "mad": {
+        "file": "preview/mad_max.f32",
+        "byteLength": 4000000,
+        "uncompressedByteLength": 4000000,
+        "sha256": "bb3fd27f331a553af2b4e861495efd41bd6d6027f82fb39f362284ce952fc06c",
+        "compression": "none",
+        "dataType": "Float32",
+        "byteOrder": "little-endian",
+        "layout": "row-major",
+        "units": "metres",
+        "noDataEncoding": "IEEE-754 NaN"
+      },
+      "context": {
+        "file": "preview/context.webp",
+        "byteLength": 190288,
+        "sha256": "f4b1176d37ed6b9ab53343993ac516cf384eb6adc91cd72ff9009f71aeeccd5e",
+        "format": "WebP",
+        "width": 1000,
+        "height": 1000
+      }
+    },
+    "refinement": {
+      "elevation": {
+        "file": "refinement/elevation.f32.gz",
+        "byteLength": 38019260,
+        "uncompressedByteLength": 64000000,
+        "sha256": "88a4845a873ea60bf62cb30623d9b54ad73ce450b9cd56c877970d08f6b1422a",
+        "compression": "gzip",
+        "dataType": "Float32",
+        "byteOrder": "little-endian",
+        "layout": "row-major",
+        "units": "metres",
+        "noDataEncoding": "IEEE-754 NaN"
+      },
+      "mad": {
+        "file": "refinement/mad.f32.gz",
+        "byteLength": 16291229,
+        "uncompressedByteLength": 64000000,
+        "sha256": "20cd9e12e0e50ab004e8f2c49d80c389835097654929f77ff71ed329a2273956",
+        "compression": "gzip",
+        "dataType": "Float32",
+        "byteOrder": "little-endian",
+        "layout": "row-major",
+        "units": "metres",
+        "noDataEncoding": "IEEE-754 NaN"
+      },
+      "count": {
+        "file": "refinement/count.u8.gz",
+        "byteLength": 417956,
+        "uncompressedByteLength": 16000000,
+        "sha256": "ff4d73eadb6a0898935668cf4d7203644780567fc814cb415ede9f7b6468619c",
+        "compression": "gzip",
+        "dataType": "Uint8",
+        "byteOrder": "little-endian",
+        "layout": "row-major",
+        "units": "count",
+        "noDataEncoding": "0"
+      },
+      "minimumDate": {
+        "file": "refinement/mindate.i16.gz",
+        "byteLength": 150893,
+        "uncompressedByteLength": 32000000,
+        "sha256": "18c773b4091815ae2d84cddfbb588a83beced2088d5e801d6666250592090023",
+        "compression": "gzip",
+        "dataType": "Int16",
+        "byteOrder": "little-endian",
+        "layout": "row-major",
+        "units": "days",
+        "noDataEncoding": "0"
+      },
+      "maximumDate": {
+        "file": "refinement/maxdate.i16.gz",
+        "byteLength": 126713,
+        "uncompressedByteLength": 32000000,
+        "sha256": "19791d071c5e6a0561205d04b9d1039435b5a33258fb1e6a4794bae153788c9a",
+        "compression": "gzip",
+        "dataType": "Int16",
+        "byteOrder": "little-endian",
+        "layout": "row-major",
+        "units": "days",
+        "noDataEncoding": "0"
+      },
+      "dataMask": {
+        "file": "refinement/datamask.u8.gz",
+        "byteLength": 19753,
+        "uncompressedByteLength": 16000000,
+        "sha256": "e0537ad937d82e7d6dd994bc66a1f39bef76bd0e06c6f40823499ee66b597a99",
+        "compression": "gzip",
+        "dataType": "Uint8",
+        "byteOrder": "little-endian",
+        "layout": "row-major",
+        "units": null,
+        "noDataEncoding": "0"
+      },
+      "context": {
+        "file": "refinement/context.webp",
+        "byteLength": 1801788,
+        "sha256": "47c91901a78f1ea557d27442bdea8e4328e4808b5d2ed7fd1bcea6a61bf8406a",
+        "format": "WebP",
+        "width": 4000,
+        "height": 4000
+      }
+    }
+  },
+  "layerStatistics": {
+    "elevation": {
+      "minimum": 49.773438,
+      "maximum": 2487.570312,
+      "mean": 1313.551628,
+      "standardDeviation": 475.746214,
+      "validCellCount": 16000000,
+      "totalCellCount": 16000000,
+      "validPercent": 100.0
+    },
+    "mad": {
+      "minimum": 0.0,
+      "maximum": 75.585938,
+      "mean": 0.427218,
+      "standardDeviation": 0.822927,
+      "validCellCount": 15621301,
+      "totalCellCount": 16000000,
+      "validPercent": 97.6331
+    },
+    "count": {
+      "minimum": 1.0,
+      "maximum": 43.0,
+      "mean": 18.178904,
+      "standardDeviation": 6.622619,
+      "validCellCount": 15621301,
+      "totalCellCount": 16000000,
+      "validPercent": 97.6331
+    },
+    "minimumDate": {
+      "minimum": 281.0,
+      "maximum": 6842.0,
+      "mean": 4550.925019,
+      "standardDeviation": 140.381379,
+      "validCellCount": 15621301,
+      "totalCellCount": 16000000,
+      "validPercent": 97.6331
+    },
+    "maximumDate": {
+      "minimum": 4598.0,
+      "maximum": 7562.0,
+      "mean": 7418.021028,
+      "standardDeviation": 197.691394,
+      "validCellCount": 15621301,
+      "totalCellCount": 16000000,
+      "validPercent": 97.6331
+    },
+    "dataMask": {
+      "minimum": 1.0,
+      "maximum": 1.0,
+      "mean": 1.0,
+      "standardDeviation": 0.0,
+      "validCellCount": 15621301,
+      "totalCellCount": 16000000,
+      "validPercent": 97.6331
+    }
+  },
+  "dateEncoding": {
+    "unit": "whole days",
+    "epoch": "2000-01-01",
+    "minimumDateObserved": {
+      "encoded": 281,
+      "isoDate": "2000-10-08"
+    },
+    "maximumDateObserved": {
+      "encoded": 7562,
+      "isoDate": "2020-09-14"
+    },
+    "zeroMeaning": "No contributing-date value"
+  },
+  "dataMaskEncoding": {
+    "1": "Elevation sourced purely from SETSM output",
+    "0": "Height filled/merged from another dataset or masked as NoData during quality control",
+    "setsmOnlyCellCount": 15621301,
+    "filledMergedOrMaskedCellCount": 378699
+  },
+  "imageryAlignment": {
+    "alignedToAuthoritativeGrid": true,
+    "resampling": "average",
+    "coveragePercent": 95.6845,
+    "hillshade": {
+      "derivedFromElevation": true,
+      "azimuthDegrees": 315.0,
+      "altitudeDegrees": 42.0,
+      "strength": 0.3
+    },
+    "webpQuality": 88
+  },
+  "loadingRecommendation": {
+    "initialPreview": {
+      "load": [
+        "preview/context.webp",
+        "preview/elevation.f32",
+        "preview/mad_max.f32"
+      ],
+      "measuredTransferBytes": 8190288,
+      "purpose": "Immediate 40 m terrain display and approximate hover viewsheds"
+    },
+    "onRadarPin": {
+      "load": [
+        "refinement/context.webp",
+        "refinement/elevation.f32.gz",
+        "refinement/mad.f32.gz"
+      ],
+      "measuredTransferBytes": 56112277,
+      "purpose": "Authoritative 10 m pinned-position viewshed and uncertainty band"
+    },
+    "onQaInspectionOrExport": {
+      "load": [
+        "refinement/count.u8.gz",
+        "refinement/mindate.i16.gz",
+        "refinement/maxdate.i16.gz",
+        "refinement/datamask.u8.gz"
+      ],
+      "measuredTransferBytes": 715315,
+      "purpose": "Provenance inspection, confidence annotation, and defensible export"
+    },
+    "gzipDecode": "Use DecompressionStream('gzip') before constructing typed arrays, or serve these files with Content-Encoding: gzip."
+  },
+  "sourceFiles": {
+    "elevation": {
+      "layer": "ArcticDEM v4.1 10 m mosaic elevation",
+      "localInput": ".proposal_data/dickson_fjord/dem_highres/arcticdem_v4.1_mosaic_dickson_fjord_10m_dem.tif",
+      "byteLength": 32163805,
+      "sha256": "618cc8baada383461ba66a0f1f712d8e7421dc3c630d64eb41803096549a4991",
+      "sourceDataType": "float32",
+      "sourceNoData": -9999.0
+    },
+    "mad": {
+      "layer": "Per-pixel median absolute deviation of contributing DEMs",
+      "localInput": ".proposal_data/dickson_fjord/dem_highres/arcticdem_v4.1_mosaic_dickson_fjord_10m_mad.tif",
+      "byteLength": 29799200,
+      "sha256": "6820831dbc97ec901265219888743c6649143f761c704f26e181c5e7567aad25",
+      "sourceDataType": "float32",
+      "sourceNoData": -9999.0
+    },
+    "count": {
+      "layer": "Number of contributing DEMs",
+      "localInput": ".proposal_data/dickson_fjord/dem_highres/arcticdem_v4.1_mosaic_dickson_fjord_10m_count.tif",
+      "byteLength": 617170,
+      "sha256": "e29d5f9174f5ebc3a35c55d11f2bdab7331e16d01a6569eefcab35006c14e1cc",
+      "sourceDataType": "uint8",
+      "sourceNoData": 0.0
+    },
+    "minimumDate": {
+      "layer": "Earliest contributing DEM date",
+      "localInput": ".proposal_data/dickson_fjord/dem_highres/arcticdem_v4.1_mosaic_dickson_fjord_10m_mindate.tif",
+      "byteLength": 276896,
+      "sha256": "2665e6540fc05569e0afcb955a9ff275c7f1c7eaa2a0e13aaf5e79237f35717d",
+      "sourceDataType": "int16",
+      "sourceNoData": 0.0
+    },
+    "maximumDate": {
+      "layer": "Latest contributing DEM date",
+      "localInput": ".proposal_data/dickson_fjord/dem_highres/arcticdem_v4.1_mosaic_dickson_fjord_10m_maxdate.tif",
+      "byteLength": 304466,
+      "sha256": "54e442a7ff432b2b5579bdc16f811bb40544ad4152e2c12c167c318161989c29",
+      "sourceDataType": "int16",
+      "sourceNoData": 0.0
+    },
+    "dataMask": {
+      "layer": "PGC SETSM-source data mask",
+      "localInput": ".proposal_data/dickson_fjord/dem_highres/arcticdem_v4.1_mosaic_dickson_fjord_10m_datamask.tif",
+      "byteLength": 15653,
+      "sha256": "f6c8bc76cc07d1395912548c7836a510c45921302e2ab3b55dbb551da5e3cdb9",
+      "sourceDataType": "uint8",
+      "sourceNoData": 0.0
+    },
+    "imagery": {
+      "layer": "Sentinel-2B L2A true-colour image",
+      "localInput": ".proposal_data/dickson_fjord/imagery_highres/dickson_fjord_sentinel2_2024-08-12_rgb_10m.tif",
+      "byteLength": 10091626,
+      "sha256": "12e8a030f3581278de3f983400ee6bfcfeabc0e4748e3466f294929341e6220e",
+      "sourceDataType": "uint8 RGB",
+      "sourceNoData": 0,
+      "sourceCrs": "EPSG:32626",
+      "sourcePixelSizeMeters": [
+        10.0,
+        10.0
+      ]
+    }
+  },
+  "sourceProvenance": {
+    "elevationProduct": "ArcticDEM DEM Mosaics, Version 4.1, 10 m",
+    "elevationTiles": [
+      "22_46_10m_v4.1",
+      "23_46_10m_v4.1"
+    ],
+    "elevationStacSnapshot": ".proposal_data/dickson_fjord/high_res_metadata/arcticdem_mosaic_v4.1_10m_stac.json",
+    "elevationDoi": "https://doi.org/10.7910/DVN/3VDC4W",
+    "elevationLicense": "CC BY 4.0",
+    "imageryProduct": "S2B_26XMF_20240812_0_L2A",
+    "imageryAcquiredUtc": "2024-08-12T14:12:01.438Z",
+    "imageryProvider": "Copernicus Sentinel data via Element 84 Earth Search",
+    "imageryLicense": "Copernicus Sentinel Data Legal Notice",
+    "downloaded": "2026-07-21"
+  },
+  "accuracyAndUncertainty": {
+    "surfaceType": "Digital surface model, not a bare-earth terrain model",
+    "verticalReference": "WGS 84 ellipsoidal heights; unlike the earlier PGC ImageServer export, no EGM08 geoid conversion was applied",
+    "absoluteAccuracy": "PGC does not certify absolute horizontal or vertical accuracy. Approximate 4 m horizontal and vertical absolute error without ground control is guidance, not a confidence interval.",
+    "mad": "Per-pixel median absolute deviation of contributing DEM elevations. It describes local input/temporal spread, not absolute bias.",
+    "robustSigma": "1.4826 * MAD may be displayed as a Gaussian-equivalent local spread only when explicitly labelled as an assumption; it is not independently calibrated here.",
+    "count": "Number of contributing DEMs. Higher count is context, not by itself an accuracy guarantee.",
+    "dateRange": "Earliest/latest contributing DEM dates per pixel, not one acquisition date for the mosaic.",
+    "sentinelGeolocation": "Sentinel-2 L2A specification: absolute geolocation below 12 m at 95.5%, multitemporal registration below 5 m at 95.5%, and multispectral registration below 0.3 pixel at 99.7%."
+  },
+  "attribution": [
+    "DEM(s) courtesy of the Polar Geospatial Center.",
+    "Porter, C., et al. (2023), ArcticDEM - Mosaics, Version 4.1, Harvard Dataverse, V1, https://doi.org/10.7910/DVN/3VDC4W.",
+    "Contains modified Copernicus Sentinel data [2024], accessed through Element 84 Earth Search."
+  ],
+  "disclaimer": [
+    "Proposal-planning prototype only; not survey-grade or suitable for navigation or field-safety decisions.",
+    "The planning area is inferred from a screenshot and the actual instrument coordinate has not been confirmed.",
+    "Geometric terrain visibility does not model radar propagation, refraction, scattering, surface conditions, or instrument performance.",
+    "The source DEM combines observations from many dates and can include changing snow and ice surfaces."
+  ]
+}

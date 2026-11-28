@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 2,
+  "providerContract": {
+    "id": "radar-planning-site-v1",
+    "description": "Reusable pre-cached local-metric site bundle centered on the requested coordinate",
+    "squareSideMeters": 40000,
+    "centerToEdgeMeters": 20000,
+    "safeRadarRadiusMeters": 16000,
+    "contextMarginMeters": 4000,
+    "preview": {
+      "width": 1000,
+      "height": 1000,
+      "pixelSizeMeters": 40.0
+    },
+    "boundaryPolicy": {
+      "metric": "Euclidean offset of a radar position from the bundle center in the local projected CRS",
+      "recenterThresholdMeters": 4000,
+      "thresholdComparison": "greater-than",
+      "reason": "A 16 km analysis circle remains inside a 20 km center-to-edge square only within the reserved 4 km margin",
+      "action": "Generate or select another 40 km square centered on the requested radar coordinate"
+    }
+  },
+  "id": "hintereisferner_tirol_dgm5_glo30_40m",
+  "name": "Hintereisferner radar planning data",
+  "tiers": {
+    "preview": "included",
+    "refinement": "not baked for this bundle; the 40 m preview grid is the authoritative grid"
+  },
+  "authoritativeGrid": {
+    "width": 1000,
+    "height": 1000,
+    "crs": {
+      "authority": "EPSG",
+      "code": 32632,
+      "name": "WGS 84 / UTM zone 32N",
+      "horizontalUnits": "metres"
+    },
+    "pixelSizeMeters": {
+      "x": 40.0,
+      "y": 40.0
+    },
+    "affine": {
+      "a": 40.0,
+      "b": 0.0,
+      "c": 614844.0,
+      "d": 0.0,
+      "e": -40.0,
+      "f": 5204122.0
+    },
+    "bounds": {
+      "left": 614844.0,
+      "bottom": 5164122.0,
+      "right": 654844.0,
+      "top": 5204122.0
+    },
+    "origin": "upper-left",
+    "rowOrder": "north-to-south",
+    "columnOrder": "west-to-east",
+    "pixelInterpretation": "area"
+  },
+  "previewGrid": {
+    "width": 1000,
+    "height": 1000,
+    "pixelSizeMeters": 40.0,
+    "factorFromAuthoritative": 1,
+    "affine": {
+      "a": 40.0,
+      "b": 0.0,
+      "c": 614844.0,
+      "d": 0.0,
+      "e": -40.0,
+      "f": 5204122.0
+    },
+    "elevationResampling": "average over contributing 5 m Tirol ALS cells; bilinear from GLO-30 where Tirol has no coverage",
+    "madResampling": "not applicable (no uncertainty source; mad_max.f32 is all zeros)"
+  },
+  "provisionalCenter": {
+    "projected": {
+      "x": 634844.0,
+      "y": 5184122.0
+    },
+    "wgs84": {
+      "longitude": 10.767,
+      "latitude": 46.797
+    },
+    "basis": "Hintereisferner glacier tongue / LTER station coordinate (approx. 46.797 N, 10.767 E)"
+  },
+  "geographicBoundsWgs84": {
+    "west": 10.500028,
+    "south": 46.612785,
+    "east": 11.035721,
+    "north": 46.980664
+  },
+  "assets": {
+    "preview": {
+      "elevation": {
+        "file": "preview/elevation.f32",
+        "byteLength": 4000000,
+        "uncompressedByteLength": 4000000,
+        "compression": "none",
+        "dataType": "Float32",
+        "byteOrder": "little-endian",
+        "layout": "row-major",
+        "units": "metres",
+        "noDataEncoding": "IEEE-754 NaN",
+        "sha256": "3cda0672d27689da28b4e049c3869597fffe2d79b6cdbe63dc71e6e4442db59d"
+      },
+      "mad": {
+        "file": "preview/mad_max.f32",
+        "byteLength": 4000000,
+        "uncompressedByteLength": 4000000,
+        "compression": "none",
+        "dataType": "Float32",
+        "byteOrder": "little-endian",
+        "layout": "row-major",
+        "units": "metres",
+        "noDataEncoding": "IEEE-754 NaN",
+        "sha256": "8dbe5f139fd946d4cd84e8cc612cd9f68cbc87e394457884acc0c5dad56dd8dd"
+      },
+      "context": {
+        "file": "preview/context.webp",
+        "byteLength": 379912,
+        "format": "WebP",
+        "width": 1000,
+        "height": 1000,
+        "sha256": "8ad66f4f4919301d460857da9e7d2c268d61ad6a61c66e5ce1ac6cb12170293f"
+      }
+    }
+  },
+  "layerStatistics": {
+    "elevation": {
+      "minimum": 522.197876,
+      "maximum": 3754.291748,
+      "mean": 2304.383222,
+      "standardDeviation": 655.076878,
+      "validCellCount": 1000000,
+      "totalCellCount": 1000000,
+      "validPercent": 100.0
+    },
+    "mad": {
+      "minimum": 0.0,
+      "maximum": 0.0,
+      "mean": 0.0,
+      "standardDeviation": 0.0,
+      "validCellCount": 1000000,
+      "totalCellCount": 1000000,
+      "validPercent": 100.0
+    }
+  },
+  "elevationComposite": {
+    "primary": "Tirol 5 m airborne laser scanning terrain model (Austrian territory)",
+    "fill": "Copernicus GLO-30 (Italian/South Tyrol part of the square)",
+    "tirolCellCount": 487876,
+    "glo30CellCount": 512124,
+    "unfilledCellCount": 0,
+    "seamNote": "The two sources meet along the Austrian-Italian border ridge; small vertical offsets (different acquisition dates, datums, and surface semantics) can occur at the seam."
+  },
+  "imageryAlignment": {
+    "alignedToAuthoritativeGrid": true,
+    "resampling": "average",
+    "coveragePercent": 100.0,
+    "hillshade": {
+      "derivedFromElevation": true,
+      "azimuthDegrees": 315.0,
+      "altitudeDegrees": 42.0,
+      "strength": 0.3
+    },
+    "webpQuality": 88
+  },
+  "sourceFiles": {
+    "elevationTirol": {
+      "layer": "Tirol open-government 5 m ALS terrain model, EPSG:31254",
+      "localInput": "hex_backend/DGM_Tirol_5m_epsg31254_2006_2020.tif",
+      "byteLength": 1162943426,
+      "sourceDataType": "float32",
+      "sourceNoData": -9999.0,
+      "sourcePixelSizeMeters": [
+        5.0,
+        5.0
+      ]
+    },
+    "elevationGlo30": [
+      {
+        "layer": "Copernicus GLO-30 DEM 1 arc-second tile",
+        "localInput": ".proposal_data/hintereisferner/dem/Copernicus_DSM_COG_10_N46_00_E010_00_DEM.tif",
+        "byteLength": 41806592,
+        "sha256": "d24d707f394668ef429b28b22d1afc51f7ac5047293de177e46d9dc186c6b448",
+        "sourceDataType": "float32",
+        "sourceCrs": "EPSG:4326"
+      },
+      {
+        "layer": "Copernicus GLO-30 DEM 1 arc-second tile",
+        "localInput": ".proposal_data/hintereisferner/dem/Copernicus_DSM_COG_10_N46_00_E011_00_DEM.tif",
+        "byteLength": 42921831,
+        "sha256": "eaf59e0a1c97c8be53ff38c7ebca4ed1cfd3ba491c4c6dea3302ffe2a5ccb5bb",
+        "sourceDataType": "float32",
+        "sourceCrs": "EPSG:4326"
+      }
+    ],
+    "imagery": [
+      {
+        "layer": "Sentinel-2 L2A true-colour (TCI) windowed clip",
+        "sceneId": "S2B_32TPS_20250808_0_L2A",
+        "acquiredUtc": "2025-08-08T10:27:57.178Z",
+        "cloudCoverPercent": 0.530386,
+        "remoteSource": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/PS/2025/8/S2B_32TPS_20250808_0_L2A/TCI.tif",
+        "localInput": ".proposal_data/hintereisferner/imagery/S2B_32TPS_20250808_0_L2A_tci_clip.tif",
+        "byteLength": 35491987,
+        "sha256": "d6d918b3749b9253e52e4a24daddca8075f4d966a228cab3b37e527bef1463dc",
+        "sourceDataType": "uint8 RGB",
+        "sourceNoData": 0,
+        "sourceCrs": "EPSG:32632",
+        "sourcePixelSizeMeters": [
+          10.0,
+          10.0
+        ]
+      },
+      {
+        "layer": "Sentinel-2 L2A true-colour (TCI) windowed clip",
+        "sceneId": "S2B_32TPT_20250808_0_L2A",
+        "acquiredUtc": "2025-08-08T10:27:43.050Z",
+        "cloudCoverPercent": 0.027048,
+        "remoteSource": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/PT/2025/8/S2B_32TPT_20250808_0_L2A/TCI.tif",
+        "localInput": ".proposal_data/hintereisferner/imagery/S2B_32TPT_20250808_0_L2A_tci_clip.tif",
+        "byteLength": 14352185,
+        "sha256": "2d33325c4572ea03019f70b95c4cfca66b95e837dc7bbf62903b10f240ca0d01",
+        "sourceDataType": "uint8 RGB",
+        "sourceNoData": 0,
+        "sourceCrs": "EPSG:32632",
+        "sourcePixelSizeMeters": [
+          10.0,
+          10.0
+        ]
+      }
+    ]
+  },
+  "sourceProvenance": {
+    "elevationPrimaryProduct": "Digitales Geländemodell Tirol (DGM), 5 m, airborne laser scanning 2006-2020",
+    "elevationPrimaryPublisher": "Land Tirol, data.tirol.gv.at open government data",
+    "elevationPrimaryLicense": "CC BY 4.0 (Land Tirol)",
+    "elevationFillProduct": "Copernicus DEM GLO-30 (2021 release), AWS Open Data mirror",
+    "elevationFillLicense": "Copernicus DEM licence (free use with attribution to the European Union and Airbus)",
+    "imageryProduct": "Sentinel-2B Level-2A true-colour imagery, same-day 32TPS/32TPT mosaic",
+    "imageryAcquiredUtc": "2025-08-08",
+    "imageryProvider": "Copernicus Sentinel data via Element 84 Earth Search",
+    "imageryLicense": "Copernicus Sentinel Data Legal Notice",
+    "downloaded": "2026-07-26"
+  },
+  "accuracyAndUncertainty": {
+    "surfaceType": "Mixed semantics: the Tirol DGM is a bare-earth terrain model; GLO-30 fill cells are a surface model (includes canopy and buildings)",
+    "verticalReference": "Tirol DGM: Austrian orthometric heights (GHA, Adriatic datum). GLO-30: EGM2008 geoidal heights. Differences of roughly a metre can exist across the seam and are not corrected here.",
+    "tirolAccuracy": "Land Tirol states typical ALS vertical accuracy on open ground in the +/-0.1 to 0.5 m range; steep glaciated terrain is less certain and surfaces changed between the 2006-2020 flight campaigns.",
+    "glo30Accuracy": "Copernicus DEM specification: absolute vertical accuracy < 4 m (90 % linear error), absolute horizontal accuracy < 6 m (90 % circular error).",
+    "glacierCaveat": "Hintereisferner and neighbouring glaciers thin by metres per decade; any DEM date is a snapshot, not the current surface.",
+    "mad": "Neither source publishes a per-pixel dispersion layer, so mad_max.f32 is all zeros meaning 'no uncertainty estimate available', not 'zero uncertainty'."
+  },
+  "attribution": [
+    "Digitales Geländemodell Tirol: datenquelle: Land Tirol - data.tirol.gv.at, licensed CC BY 4.0.",
+    "Copernicus DEM GLO-30: produced using Copernicus WorldDEM-30, (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA.",
+    "Contains modified Copernicus Sentinel data [2025], accessed through Element 84 Earth Search."
+  ],
+  "disclaimer": [
+    "Proposal-planning prototype only; not survey-grade or suitable for navigation or field-safety decisions.",
+    "Geometric terrain visibility does not model radar propagation, refraction, scattering, surface conditions, or instrument performance.",
+    "The elevation grid mixes bare-earth (Tirol ALS) and surface-model (GLO-30) semantics across the Austrian-Italian border.",
+    "Glacier surfaces in this region change rapidly; the DEM acquisition dates (2006-2020 ALS, 2011-2015 WorldDEM) predate the bundle date."
+  ]
+}
